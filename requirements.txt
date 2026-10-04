@@ -1,0 +1,8 @@
+# Khung làm việc điều phối đa tác tử (Multi-Agent) kèm gói mở rộng hỗ trợ Google Gemini
+crewai[google-genai]>=0.100.0
+
+# Giao diện web hội thoại tương tác (Chat UI)
+streamlit>=1.38.0
+
+# Quản lý biến môi trường an toàn từ tệp .env
+python-dotenv>=1.0.1
