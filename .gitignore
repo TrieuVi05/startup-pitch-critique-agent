@@ -1,0 +1,18 @@
+# Biến môi trường nhạy cảm (chứa GEMINI_API_KEY)
+.env
+
+# Môi trường ảo Python
+.venv/
+venv/
+env/
+
+# Tệp bộ nhớ đệm và biên dịch Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Cấu hình IDE và hệ điều hành
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
