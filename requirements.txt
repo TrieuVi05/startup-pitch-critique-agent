@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 # Khung làm việc điều phối đa tác tử (Multi-Agent) kèm gói mở rộng hỗ trợ Google Gemini
 crewai[google-genai]>=0.100.0
 

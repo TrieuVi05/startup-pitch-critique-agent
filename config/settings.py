@@ -15,8 +15,8 @@ from dotenv import load_dotenv
 # Tắt ghi nhận telemetry của OpenTelemetry để tránh cảnh báo ngoài ý muốn khi chạy cục bộ
 os.environ.setdefault("OTEL_SDK_DISABLED", "true")
 
-# Nạp biến môi trường từ tệp .env ở thư mục gốc dự án
-load_dotenv()
+# Nạp biến môi trường từ tệp .env ở thư mục gốc dự án (ép chuẩn UTF-8 trên Windows)
+load_dotenv(encoding="utf-8")
 
 # ==============================================================================
 # HẰNG SỐ CẤU HÌNH ỨNG DỤNG VÀ MÔ HÌNH AI
