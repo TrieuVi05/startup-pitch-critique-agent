@@ -7,6 +7,7 @@ Mô-đun điều phối hệ thống đa tác tử (Multi-Agent) cho IdeaCritic 
 - Quy trình cộng tác tuần tự (`Process.sequential`) bằng CrewAI sử dụng `gemini/gemini-2.5-flash`.
 """
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -127,11 +128,14 @@ def create_architecture_task(
             "### 2. Người dùng mục tiêu\n"
             "- Xác định rõ phân khúc khách hàng tiên phong, đặc điểm hành vi và động lực chi trả.\n"
             "### 3. Tính năng cốt lõi cho bản MVP\n"
-            "- Liệt kê 3–5 tính năng tối thiểu nhưng đủ tạo giá trị cốt lõi, tránh dàn trải.\n"
+            "- Liệt kê 3-5 tính năng tối thiểu nhưng đủ tạo giá trị cốt lõi, tránh dàn trải.\n"
             "### 4. Mô hình doanh thu\n"
             "- Đề xuất cách kiếm tiền khả thi, cấu trúc giá dự kiến và nguồn thu chính.\n\n"
-            "Lưu ý: Nếu người dùng đang tinh chỉnh hoặc hỏi tiếp về ý tưởng cũ, hãy cập nhật "
-            "đề xuất bám sát phản hồi mới nhất của họ. Viết súc tích, thực tế, không lan man."
+            "Lưu ý bắt buộc:\n"
+            "- Nếu người dùng đang tinh chỉnh hoặc hỏi tiếp về ý tưởng cũ, hãy cập nhật "
+            "đề xuất bám sát phản hồi mới nhất của họ.\n"
+            "- Tuyệt đối KHÔNG sử dụng bất kỳ biểu tượng cảm xúc (emoji) hoặc ký hiệu trang trí nào "
+            "trong toàn bộ câu trả lời; chỉ dùng văn bản thuần chuyên nghiệp và tiêu đề Markdown chuẩn."
         ),
         expected_output=(
             "Bản đề xuất sản phẩm có cấu trúc bằng tiếng Việt chuẩn Markdown gồm đủ 4 mục: "
@@ -154,16 +158,18 @@ def create_critique_task(
             f"\"{user_idea}\"\n\n"
             "Hãy đứng ở góc nhìn nhà đầu tư mạo hiểm để phản biện thẳng thắn, có căn cứ thực tế "
             "và trình bày hoàn toàn bằng tiếng Việt chuẩn Markdown theo cấu trúc sau:\n"
-            "### 🎯 Đánh giá nhanh của nhà đầu tư\n"
-            "- Nhận định ngắn gọn 2–3 câu về điểm sáng và mức độ sẵn sàng của ý tưởng.\n"
-            "### ⚠️ 3 Lỗ hổng & Rủi ro thực tế nghiêm trọng nhất\n"
+            "### 1. Đánh giá nhanh của nhà đầu tư\n"
+            "- Nhận định ngắn gọn 2-3 câu về điểm sáng và mức độ sẵn sàng của ý tưởng.\n"
+            "### 2. Ba lỗ hổng và rủi ro thực tế nghiêm trọng nhất\n"
             "- Liệt kê chính xác 3 rủi ro cốt tử (ví dụ: chi phí thu hút khách hàng, "
-            "bài toán cung–cầu ban đầu, rào cản cạnh tranh, pháp lý, thói quen người dùng, biên lợi nhuận...).\n"
+            "bài toán cung-cầu ban đầu, rào cản cạnh tranh, pháp lý, thói quen người dùng, biên lợi nhuận...).\n"
             "- Với mỗi rủi ro, giải thích cụ thể vì sao nó dễ khiến dự án thất bại trong thực tế.\n"
-            "### 🛡️ Chiến lược giảm thiểu rủi ro & Bước kiểm chứng hành động ngay\n"
+            "### 3. Chiến lược giảm thiểu rủi ro và bước kiểm chứng hành động ngay\n"
             "- Tương ứng với từng rủi ro (1, 2, 3), đề xuất hành động giảm thiểu cụ thể, "
-            "kèm thí nghiệm kiểm chứng nhanh có thể triển khai ngay trong 2–4 tuần đầu.\n\n"
-            "Giọng văn chuyên nghiệp, sắc bén, mang tính xây dựng và đi thẳng vào trọng tâm."
+            "kèm thí nghiệm kiểm chứng nhanh có thể triển khai ngay trong 2-4 tuần đầu.\n\n"
+            "Yêu cầu bắt buộc: Giọng văn chuyên nghiệp, sắc bén, mang tính xây dựng, đi thẳng vào trọng tâm; "
+            "tuyệt đối KHÔNG sử dụng bất kỳ biểu tượng cảm xúc (emoji) hoặc ký hiệu trang trí nào "
+            "trong toàn bộ câu trả lời."
         ),
         expected_output=(
             "Bản phản biện đầu tư bằng tiếng Việt chuẩn Markdown gồm: đánh giá nhanh, "
@@ -174,22 +180,44 @@ def create_critique_task(
     )
 
 
+# Biểu thức chính quy loại bỏ biểu tượng cảm xúc và ký hiệu trang trí nhưng giữ nguyên tiếng Việt
+EMOJI_PATTERN = re.compile(
+    "["
+    "\U0001F300-\U0001FAFF"
+    "\U00002600-\U000027BF"
+    "\U0000FE0F"
+    "\U0000200D"
+    "\U000020E3"
+    "]+",
+    flags=re.UNICODE,
+)
+
+
+def strip_emojis(text: str) -> str:
+    """Loại bỏ mọi biểu tượng cảm xúc hoặc ký hiệu trang trí khỏi văn bản đầu ra."""
+    cleaned = EMOJI_PATTERN.sub("", text)
+    # Dọn khoảng trắng dư sau dấu tiêu đề Markdown nếu có ký hiệu bị xóa
+    cleaned = re.sub(r"(?m)^(#+\s+)\s+", r"\1", cleaned)
+    cleaned = re.sub(r"(?m)^(-\s+)\s+", r"\1", cleaned)
+    return cleaned.strip()
+
+
 def extract_task_output(task: Task, crew_result: Any, task_index: int) -> str:
     """
     Trích xuất nội dung văn bản thô (`.raw`) từ kết quả của từng Task trong CrewAI
-    kèm cơ chế dự phòng an toàn qua nhiều phiên bản thư viện.
+    kèm cơ chế dự phòng an toàn và lọc sạch biểu tượng cảm xúc.
     """
     if getattr(task, "output", None) is not None and getattr(task.output, "raw", None):
-        return str(task.output.raw).strip()
+        return strip_emojis(str(task.output.raw))
 
     tasks_output = getattr(crew_result, "tasks_output", None)
     if tasks_output and len(tasks_output) > task_index:
         raw_text = getattr(tasks_output[task_index], "raw", None)
         if raw_text:
-            return str(raw_text).strip()
+            return strip_emojis(str(raw_text))
 
     if task_index == 1 and getattr(crew_result, "raw", None):
-        return str(crew_result.raw).strip()
+        return strip_emojis(str(crew_result.raw))
 
     return "Không thể trích xuất nội dung phản hồi từ tác tử. Vui lòng thử lại."
 
