@@ -10,7 +10,7 @@
 import streamlit as st
 
 from agents.crew_manager import run_validation_crew
-from config.settings import APP_ICON, APP_TITLE, EnvironmentStatus, validate_environment
+from config.settings import APP_TITLE, EnvironmentStatus, validate_environment
 from ui.chat_components import (
     append_chat_message,
     initialize_chat_state,
@@ -39,20 +39,20 @@ def handle_user_submission(user_prompt: str, env_status: EnvironmentStatus) -> N
     # Dừng sớm với thông báo rõ ràng nếu chưa cấu hình khóa API hợp lệ
     if not env_status.is_valid:
         st.error(
-            f"⚠️ Không thể kích hoạt các AI Agent: {env_status.message}"
+            f"Không thể kích hoạt các AI Agent: {env_status.message}"
         )
         return
 
     # Hiển thị hộp trạng thái trực quan trong quá trình 2 AI Agent cộng tác tuần tự
     with st.status(
-        "🤖 Hai AI Agent đang cộng tác thẩm định ý tưởng của bạn...",
+        "Hai AI Agent đang cộng tác thẩm định ý tưởng của bạn...",
         expanded=True,
     ) as status_box:
         st.write(
-            "🏗️ **Bước 1/2 — Kiến trúc sư Sản phẩm** đang xây dựng bản đề xuất sản phẩm có cấu trúc..."
+            "Bước 1/2 - Kiến trúc sư Sản phẩm đang xây dựng bản đề xuất sản phẩm có cấu trúc..."
         )
         st.write(
-            "💼 **Bước 2/2 — Nhà đầu tư Phản biện** sẽ tiếp nhận đề xuất để phân tích rủi ro và giải pháp..."
+            "Bước 2/2 - Nhà đầu tư Phản biện sẽ tiếp nhận đề xuất để phân tích rủi ro và giải pháp..."
         )
 
         try:
@@ -63,19 +63,19 @@ def handle_user_submission(user_prompt: str, env_status: EnvironmentStatus) -> N
             )
         except Exception as error:
             status_box.update(
-                label="❌ Quá trình thẩm định gặp sự cố",
+                label="Quá trình thẩm định gặp sự cố",
                 state="error",
                 expanded=True,
             )
             st.error(
-                "Đã xảy ra lỗi khi gọi hệ thống Multi-Agent (CrewAI + Gemini 2.5 Flash). "
+                "Đã xảy ra lỗi khi gọi hệ thống Multi-Agent (CrewAI và Gemini 2.5 Flash). "
                 "Vui lòng kiểm tra lại khóa `GEMINI_API_KEY`, hạn mức API hoặc kết nối mạng.\n\n"
                 f"**Chi tiết lỗi:** `{error}`"
             )
             return
 
         status_box.update(
-            label="✅ Hoàn tất thẩm định! Cả 2 AI Agent đã phản hồi.",
+            label="Hoàn tất thẩm định. Cả 2 AI Agent đã phản hồi.",
             state="complete",
             expanded=False,
         )
@@ -98,7 +98,6 @@ def main() -> None:
     """Hàm chính khởi tạo giao diện và lắng nghe tương tác hội thoại từ người dùng."""
     st.set_page_config(
         page_title=APP_TITLE,
-        page_icon=APP_ICON,
         layout="centered",
         initial_sidebar_state="expanded",
     )
