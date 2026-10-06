@@ -22,8 +22,7 @@ load_dotenv(encoding="utf-8")
 # HẰNG SỐ CẤU HÌNH ỨNG DỤNG VÀ MÔ HÌNH AI
 # ==============================================================================
 
-APP_TITLE = "IdeaCritic AI — Thẩm định Ý tưởng Khởi nghiệp"
-APP_ICON = "💡"
+APP_TITLE = "IdeaCritic AI - Thẩm định Ý tưởng Khởi nghiệp"
 
 # Định danh mô hình Gemini theo chuẩn định tuyến của CrewAI
 MODEL_NAME = "gemini/gemini-2.5-flash"
