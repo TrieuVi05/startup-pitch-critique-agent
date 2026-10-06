@@ -2,7 +2,7 @@
 Mô-đun thành phần giao diện hội thoại (Chat UI) bằng Streamlit cho IdeaCritic AI.
 
 Chịu trách nhiệm:
-- Định nghĩa danh tính hiển thị (tên, biểu tượng đại diện, nhãn màu) cho Người dùng và 2 AI Agent.
+- Định nghĩa danh tính hiển thị chuẩn mực cho Người dùng và 2 AI Agent (không dùng emoji hay ký hiệu trang trí).
 - Hiển thị thanh bên (mô tả ứng dụng, trạng thái API Key, ý tưởng mẫu gửi nhanh/sao chép, nút xóa lịch sử).
 - Khởi tạo trạng thái trò chuyện và hiển thị luồng tin nhắn (`st.chat_message`).
 """
@@ -19,30 +19,30 @@ ROLE_PROFILES: dict[str, dict[str, str]] = {
     "user": {
         "chat_role": "user",
         "agent_name": "Bạn (Nhà sáng lập)",
-        "avatar": "👤",
+        "avatar": "user",
         "badge_class": "role-badge-user",
         "subtitle": "Ý tưởng gửi thẩm định",
     },
     "product_architect": {
         "chat_role": "assistant",
         "agent_name": "Kiến trúc sư Sản phẩm",
-        "avatar": "🏗️",
+        "avatar": "assistant",
         "badge_class": "role-badge-architect",
-        "subtitle": "Tác tử 1 • Xây dựng bản đề xuất sản phẩm",
+        "subtitle": "Tác tử 1 - Xây dựng bản đề xuất sản phẩm",
     },
     "critical_investor": {
         "chat_role": "assistant",
         "agent_name": "Nhà đầu tư Phản biện",
-        "avatar": "💼",
+        "avatar": "assistant",
         "badge_class": "role-badge-investor",
-        "subtitle": "Tác tử 2 • Phân tích rủi ro & chiến lược giảm thiểu",
+        "subtitle": "Tác tử 2 - Phân tích rủi ro và chiến lược giảm thiểu",
     },
 }
 
 # Danh sách các ý tưởng khởi nghiệp mẫu giúp người dùng kiểm thử nhanh
 SAMPLE_IDEAS: list[dict[str, str]] = [
     {
-        "title": "🍱 Nền tảng giải cứu thực phẩm cuối ngày",
+        "title": "Nền tảng giải cứu thực phẩm cuối ngày",
         "prompt": (
             "Ứng dụng kết nối các tiệm bánh, quán ăn và siêu thị địa phương với "
             "người tiêu dùng để bán lại thực phẩm còn tươi ngon vào cuối ngày với "
@@ -50,7 +50,7 @@ SAMPLE_IDEAS: list[dict[str, str]] = [
         ),
     },
     {
-        "title": "🎓 Trợ lý AI luyện phỏng vấn cho sinh viên",
+        "title": "Trợ lý AI luyện phỏng vấn cho sinh viên",
         "prompt": (
             "Nền tảng web ứng dụng AI mô phỏng phỏng vấn xin việc theo đúng mô tả công việc "
             "và ngành nghề tại Việt Nam, chấm điểm câu trả lời, nhận xét cách trình bày và "
@@ -58,7 +58,7 @@ SAMPLE_IDEAS: list[dict[str, str]] = [
         ),
     },
     {
-        "title": "🧾 Công cụ quản lý dòng tiền cho Freelancer",
+        "title": "Công cụ quản lý dòng tiền cho Freelancer",
         "prompt": (
             "Ứng dụng SaaS gọn nhẹ dành cho người làm việc tự do và nhóm sáng tạo nhỏ tại Việt Nam "
             "để tự động tạo báo giá, nhắc thanh toán công nợ qua Zalo/Email, theo dõi "
@@ -69,7 +69,7 @@ SAMPLE_IDEAS: list[dict[str, str]] = [
 
 
 def inject_custom_styles() -> None:
-    """Chèn CSS nhẹ giúp tách biệt trực quan từng vai trò và tương thích cả giao diện sáng/tối."""
+    """Chèn CSS nhẹ giúp tách biệt trực quan từng vai trò theo phong cách tối giản, chuyên nghiệp."""
     st.markdown(
         """
         <style>
@@ -149,7 +149,7 @@ def append_chat_message(role_key: str, content: str) -> dict[str, str]:
 
 def render_app_header() -> None:
     """Hiển thị tiêu đề chính và dòng mô tả ngắn gọn ở đầu khu vực trò chuyện."""
-    st.title("💡 IdeaCritic AI")
+    st.title("IdeaCritic AI")
     st.markdown(
         '<p class="app-header-subtitle">'
         "Hội thoại thẩm định dự án cùng <strong>Kiến trúc sư Sản phẩm</strong> và "
@@ -164,12 +164,12 @@ def render_welcome_banner() -> None:
     st.markdown(
         """
         <div class="welcome-card">
-            <strong>👋 Chào mừng bạn đến với IdeaCritic AI!</strong><br><br>
+            <strong>Chào mừng bạn đến với IdeaCritic AI</strong><br><br>
             Hãy mô tả ngắn gọn ý tưởng dự án hoặc startup của bạn ở ô nhập liệu bên dưới
             (hoặc chọn nhanh một <em>Ý tưởng mẫu</em> ở thanh bên trái).<br><br>
-            • 🏗️ <strong>Kiến trúc sư Sản phẩm</strong> sẽ mở rộng ý tưởng thành đề xuất gồm 4 phần: phát biểu vấn đề, người dùng mục tiêu, tính năng cốt lõi cho bản MVP và mô hình doanh thu.<br>
-            • 💼 <strong>Nhà đầu tư Phản biện</strong> sẽ phản biện ngay sau đó để chỉ ra 3 rủi ro thực tế nghiêm trọng nhất cùng chiến lược giảm thiểu khả thi.<br>
-            • 💬 Bạn có thể tiếp tục đặt câu hỏi hoặc tinh chỉnh ý tưởng qua nhiều lượt hội thoại liên tiếp.
+            1. <strong>Kiến trúc sư Sản phẩm</strong> sẽ mở rộng ý tưởng thành bản đề xuất gồm 4 phần: phát biểu vấn đề, người dùng mục tiêu, tính năng cốt lõi cho bản MVP và mô hình doanh thu.<br>
+            2. <strong>Nhà đầu tư Phản biện</strong> sẽ phản biện ngay sau đó để chỉ ra 3 rủi ro thực tế nghiêm trọng nhất cùng chiến lược giảm thiểu khả thi.<br>
+            3. Bạn có thể tiếp tục đặt câu hỏi hoặc tinh chỉnh ý tưởng qua nhiều lượt hội thoại liên tiếp.
         </div>
         """,
         unsafe_allow_html=True,
@@ -177,7 +177,7 @@ def render_welcome_banner() -> None:
 
 
 def render_chat_message(message: dict[str, str]) -> None:
-    """Hiển thị một bong bóng tin nhắn kèm biểu tượng đại diện và nhãn vai trò riêng biệt."""
+    """Hiển thị một bong bóng tin nhắn kèm nhãn vai trò phân biệt rõ ràng."""
     role_key = message.get("role_key", "user")
     profile = ROLE_PROFILES.get(role_key, ROLE_PROFILES["user"])
     avatar = message.get("avatar", profile["avatar"])
@@ -211,26 +211,26 @@ def render_sidebar(env_status: EnvironmentStatus) -> None:
     - Nút xóa toàn bộ lịch sử trò chuyện.
     """
     with st.sidebar:
-        st.title("💡 IdeaCritic AI")
+        st.title("IdeaCritic AI")
         st.caption("Trợ lý Multi-Agent thẩm định ý tưởng khởi nghiệp")
 
         st.markdown(
-            "Nhập một ý tưởng dự án hoặc startup thô sơ — hai AI Agent chuyên biệt sẽ "
+            "Nhập một ý tưởng dự án hoặc startup thô sơ. Hai AI Agent chuyên biệt sẽ "
             "lần lượt cộng tác ngay trong khung hội thoại:\n"
-            "1. 🏗️ **Kiến trúc sư Sản phẩm**: Mở rộng thành bản đề xuất 4 phần chuẩn mực.\n"
-            "2. 💼 **Nhà đầu tư Phản biện**: Mổ xẻ 3 rủi ro thực tế lớn nhất và giải pháp."
+            "1. **Kiến trúc sư Sản phẩm**: Mở rộng thành bản đề xuất 4 phần chuẩn mực.\n"
+            "2. **Nhà đầu tư Phản biện**: Mổ xẻ 3 rủi ro thực tế lớn nhất và giải pháp."
         )
 
         # Hiển thị kết quả kiểm tra biến môi trường GEMINI_API_KEY
         if env_status.is_valid:
-            st.success(f"🟢 {env_status.message}")
+            st.success(f"Trạng thái: {env_status.message}")
         else:
-            st.error(f"🔴 {env_status.message}")
+            st.error(f"Lỗi cấu hình: {env_status.message}")
 
         st.divider()
 
         # Khu vực ý tưởng mẫu hỗ trợ nhấp chọn nhanh hoặc sao chép thủ công
-        st.subheader("✨ Ý tưởng mẫu dùng thử")
+        st.subheader("Ý tưởng mẫu dùng thử")
         st.caption("Nhấp vào nút để gửi ngay vào khung chat hoặc mở mục bên dưới để sao chép.")
 
         for idx, sample in enumerate(SAMPLE_IDEAS):
@@ -243,7 +243,7 @@ def render_sidebar(env_status: EnvironmentStatus) -> None:
                 st.session_state.pending_prompt = sample["prompt"]
                 st.rerun()
 
-        with st.expander("📋 Xem & sao chép nội dung ý tưởng mẫu"):
+        with st.expander("Xem và sao chép nội dung ý tưởng mẫu"):
             for sample in SAMPLE_IDEAS:
                 st.markdown(f"**{sample['title']}**")
                 st.code(sample["prompt"], language=None)
@@ -252,7 +252,7 @@ def render_sidebar(env_status: EnvironmentStatus) -> None:
 
         # Nút làm mới hoàn toàn phiên hội thoại hiện tại
         if st.button(
-            "🗑️ Xóa lịch sử trò chuyện",
+            "Xóa lịch sử trò chuyện",
             key="clear_chat_btn",
             type="secondary",
             use_container_width=True,
@@ -261,4 +261,4 @@ def render_sidebar(env_status: EnvironmentStatus) -> None:
             st.session_state.pending_prompt = None
             st.rerun()
 
-        st.caption("Vận hành bởi CrewAI • Google Gemini 2.5 Flash • Streamlit")
+        st.caption("Vận hành bởi CrewAI | Google Gemini 2.5 Flash | Streamlit")
