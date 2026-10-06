@@ -1,7 +1,6 @@
 """Gói cấu hình trung tâm của ứng dụng IdeaCritic AI."""
 
 from config.settings import (
-    APP_ICON,
     APP_TITLE,
     DEFAULT_TEMPERATURE,
     MAX_HISTORY_MESSAGES,
@@ -12,7 +11,6 @@ from config.settings import (
 )
 
 __all__ = [
-    "APP_ICON",
     "APP_TITLE",
     "DEFAULT_TEMPERATURE",
     "MAX_HISTORY_MESSAGES",
