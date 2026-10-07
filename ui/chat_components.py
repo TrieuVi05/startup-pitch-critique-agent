@@ -261,4 +261,4 @@ def render_sidebar(env_status: EnvironmentStatus) -> None:
             st.session_state.pending_prompt = None
             st.rerun()
 
-        st.caption("Vận hành bởi CrewAI | Google Gemini 2.5 Flash | Streamlit")
+        st.caption("Vận hành bởi CrewAI | Google Gemini | Streamlit")

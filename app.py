@@ -10,7 +10,7 @@
 import streamlit as st
 
 from agents.crew_manager import run_validation_crew
-from config.settings import APP_TITLE, EnvironmentStatus, validate_environment
+from config.settings import APP_TITLE, MODEL_NAME, EnvironmentStatus, validate_environment
 from ui.chat_components import (
     append_chat_message,
     initialize_chat_state,
@@ -68,7 +68,7 @@ def handle_user_submission(user_prompt: str, env_status: EnvironmentStatus) -> N
                 expanded=True,
             )
             st.error(
-                "Đã xảy ra lỗi khi gọi hệ thống Multi-Agent (CrewAI và Gemini 2.5 Flash). "
+                f"Đã xảy ra lỗi khi gọi hệ thống Multi-Agent (CrewAI và mô hình `{MODEL_NAME}`). "
                 "Vui lòng kiểm tra lại khóa `GEMINI_API_KEY`, hạn mức API hoặc kết nối mạng.\n\n"
                 f"**Chi tiết lỗi:** `{error}`"
             )

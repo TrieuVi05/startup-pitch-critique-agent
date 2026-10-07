@@ -1,6 +1,6 @@
 # Báo cáo và Hướng dẫn Triển khai: IdeaCritic AI
 
-> **Ứng dụng Web Hội thoại Đa tác tử (Multi-Agent Chat)** thiết kế theo kiến trúc mô-đun chuẩn sản xuất (production-style), hỗ trợ thẩm định và phản biện ý tưởng dự án / khởi nghiệp với **Streamlit**, **CrewAI (`Process.sequential`)** và **Google Gemini 2.5 Flash**. Toàn bộ giao diện, trạng thái xử lý và phản hồi AI tuân thủ phong cách văn bản thuần chuẩn mực, chuyên nghiệp (không dùng biểu tượng cảm xúc hay ký hiệu trang trí).
+> **Ứng dụng Web Hội thoại Đa tác tử (Multi-Agent Chat)** thiết kế theo kiến trúc mô-đun chuẩn sản xuất (production-style), hỗ trợ thẩm định và phản biện ý tưởng dự án / khởi nghiệp với **Streamlit**, **CrewAI (`Process.sequential`)** và **Google Gemini (`gemini/gemini-3.5-flash-lite`)**. Toàn bộ giao diện, trạng thái xử lý và phản hồi AI tuân thủ phong cách văn bản thuần chuẩn mực, chuyên nghiệp (không dùng biểu tượng cảm xúc hay ký hiệu trang trí).
 
 ---
 
@@ -12,7 +12,7 @@
 
 1. **Lớp Cấu hình (`config/settings.py`)**:
    - Nạp biến môi trường từ tệp `.env` chuẩn UTF-8 thông qua `python-dotenv`.
-   - Quản lý tập trung hằng số mô hình (`gemini/gemini-2.5-flash`), tham số nhiệt độ (`DEFAULT_TEMPERATURE`), giới hạn ngữ cảnh hội thoại và hàm xác thực `GEMINI_API_KEY` (`validate_environment()`).
+   - Quản lý tập trung hằng số mô hình (`gemini/gemini-3.5-flash-lite`, hỗ trợ ghi đè qua biến `GEMINI_MODEL` trong `.env`), tham số nhiệt độ (`DEFAULT_TEMPERATURE`), giới hạn ngữ cảnh hội thoại và hàm xác thực `GEMINI_API_KEY` (`validate_environment()`).
 2. **Lớp Điều phối Đa tác tử (`agents/crew_manager.py`)**:
    - Định nghĩa độc lập hai AI Agent cùng nhiệm vụ tương ứng:
      - **Tác tử 1 - Kiến trúc sư Sản phẩm**: Mở rộng ý tưởng thô thành bản đề xuất có cấu trúc 4 phần (*Phát biểu vấn đề*, *Người dùng mục tiêu*, *Tính năng cốt lõi cho bản MVP*, *Mô hình doanh thu*).
@@ -35,7 +35,7 @@ startup-pitch-critique-agent/
 ├── DEPLOYMENT_GUIDE.md        # Tài liệu kiến trúc, hướng dẫn cài đặt, vận hành và kiểm thử
 ├── config/
 │   ├── __init__.py            # Xuất các hằng số và hàm kiểm tra môi trường
-│   └── settings.py            # Nạp .env, hằng số gemini/gemini-2.5-flash, kiểm tra GEMINI_API_KEY
+│   └── settings.py            # Nạp .env, hằng số gemini/gemini-3.5-flash-lite, kiểm tra GEMINI_API_KEY
 ├── agents/
 │   ├── __init__.py            # Xuất hàm điều phối Crew và kết quả thẩm định
 │   └── crew_manager.py        # Định nghĩa 2 AI Agent, 2 Task và quy trình Process.sequential
@@ -59,7 +59,7 @@ flowchart LR
     Settings -.->|"MODEL_NAME & API Key"| CrewMgr
     CrewMgr --> Agent1["Agent 1\nKiến trúc sư Sản phẩm"]
     Agent1 -->|"context=[architecture_task]"| Agent2["Agent 2\nNhà đầu tư Phản biện"]
-    Agent1 <--> Gemini["Google Gemini\n(gemini/gemini-2.5-flash)"]
+    Agent1 <--> Gemini["Google Gemini\n(gemini/gemini-3.5-flash-lite)"]
     Agent2 <--> Gemini
     Agent2 -->|"ValidationResult"| App
 ```
@@ -75,7 +75,7 @@ sequenceDiagram
     participant Crew as agents/crew_manager.py (CrewAI)
     participant A1 as Kiến trúc sư Sản phẩm
     participant A2 as Nhà đầu tư Phản biện
-    participant LLM as Google Gemini 2.5 Flash
+    participant LLM as Google Gemini (gemini-3.5-flash-lite)
 
     User->>App: Gửi ý tưởng qua st.chat_input hoặc nhấn Ý tưởng mẫu
     App->>Config: validate_environment() kiểm tra GEMINI_API_KEY
@@ -107,7 +107,7 @@ sequenceDiagram
 - **Python**: Phiên bản **3.10 trở lên** (khuyến nghị Python 3.11 hoặc 3.12). Kiểm tra bằng lệnh `python --version`.
 - **Trình quản lý gói**: `pip` (khuyến nghị tạo môi trường ảo bằng `venv`).
 - **Khóa Google Gemini API (`GEMINI_API_KEY`)**: Tạo miễn phí tại [Google AI Studio](https://aistudio.google.com/apikey).
-- **Kết nối Internet**: Phục vụ cài đặt gói thư viện và gửi yêu cầu suy luận tới mô hình `gemini/gemini-2.5-flash`.
+- **Kết nối Internet**: Phục vụ cài đặt gói thư viện và gửi yêu cầu suy luận tới mô hình `gemini/gemini-3.5-flash-lite`.
 
 ---
 
@@ -175,7 +175,7 @@ Trình duyệt sẽ tự động mở tại địa chỉ `http://localhost:8501`
 
 - **Thanh bên trái (Sidebar)**:
   - **Giới thiệu nhanh**: Mô tả vai trò phối hợp giữa 2 AI Agent.
-  - **Trạng thái cấu hình**: Hiển thị `Trạng thái: Đã nhận diện khóa GEMINI_API_KEY (Gemini 2.5 Flash)` khi sẵn sàng, hoặc `Lỗi cấu hình` kèm hướng dẫn cụ thể nếu thiếu/sai khóa.
+  - **Trạng thái cấu hình**: Hiển thị `Trạng thái: Đã nhận diện khóa GEMINI_API_KEY (Mô hình: gemini/gemini-3.5-flash-lite)` khi sẵn sàng, hoặc `Lỗi cấu hình` kèm hướng dẫn cụ thể nếu thiếu/sai khóa.
   - **Ý tưởng mẫu dùng thử**: Gồm 3 ý tưởng khởi nghiệp thực tế. Người dùng có thể **nhấp nút để gửi ngay** hoặc mở mục **Xem và sao chép nội dung ý tưởng mẫu** để tùy biến trước khi gửi.
   - **Nút `Xóa lịch sử trò chuyện`**: Xóa sạch toàn bộ phiên chat hiện tại để bắt đầu ý tưởng mới.
 
@@ -209,7 +209,7 @@ Thực hiện tuần tự 5 kịch bản dưới đây sau khi khởi chạy ứ
 
 | Bước | Hành động kiểm thử | Kết quả kỳ vọng |
 | :--- | :--- | :--- |
-| **1. Xác minh cấu hình và khởi động** | Chạy `streamlit run app.py` và mở `http://localhost:8501`. | Ứng dụng nạp thành công các mô-đun `config`, `agents`, `ui`; thanh bên báo `Trạng thái: Đã nhận diện khóa GEMINI_API_KEY (Gemini 2.5 Flash)`; khung chat hiển thị thẻ chào mừng 100% tiếng Việt, không có bất kỳ emoji hay ký hiệu trang trí nào. |
+| **1. Xác minh cấu hình và khởi động** | Chạy `streamlit run app.py` và mở `http://localhost:8501`. | Ứng dụng nạp thành công các mô-đun `config`, `agents`, `ui`; thanh bên báo `Trạng thái: Đã nhận diện khóa GEMINI_API_KEY (Mô hình: gemini/gemini-3.5-flash-lite)`; khung chat hiển thị thẻ chào mừng 100% tiếng Việt, không có bất kỳ emoji hay ký hiệu trang trí nào. |
 | **2. Kiểm thử cộng tác 2 Agent (Lượt 1)** | Nhấn nút ý tưởng mẫu **"Nền tảng giải cứu thực phẩm cuối ngày"** (hoặc nhập ý tưởng tự soạn vào ô chat). | 1) Tin nhắn `Bạn (Nhà sáng lập)` xuất hiện ngay lập tức.<br>2) Hộp trạng thái `Hai AI Agent đang cộng tác thẩm định ý tưởng của bạn...` hiển thị rõ tiến trình 2 bước.<br>3) Lần lượt hiển thị **Kiến trúc sư Sản phẩm** (đủ 4 mục: *Phát biểu vấn đề*, *Người dùng mục tiêu*, *Tính năng cốt lõi cho bản MVP*, *Mô hình doanh thu*) nối tiếp ngay sau là **Nhà đầu tư Phản biện** (*Đánh giá nhanh*, *3 lỗ hổng và rủi ro thực tế nghiêm trọng nhất*, *3 chiến lược giảm thiểu kèm bước kiểm chứng*). Toàn bộ nội dung bằng tiếng Việt thuần túy, không có emoji. |
 | **3. Kiểm thử hội thoại đa lượt (Lượt 2)** | Gửi câu hỏi tiếp nối: *"Nếu giai đoạn đầu tôi chỉ hợp tác với 20 tiệm bánh tại Quận 1 TP.HCM để giảm chi phí vận hành thì sao?"* | Lịch sử 3 tin nhắn ở Lượt 1 được giữ nguyên trong `st.session_state.messages`. Cả 2 Agent ở Lượt 2 nắm đúng ngữ cảnh mô hình giải cứu thực phẩm và cập nhật đề xuất/phản biện sát với phạm vi 20 tiệm bánh tại Quận 1. |
 | **4. Kiểm thử xóa lịch sử chat** | Nhấn nút **`Xóa lịch sử trò chuyện`** trên thanh bên. | Toàn bộ tin nhắn trong phiên bị xóa sạch, thẻ chào mừng hiển thị trở lại và sẵn sàng bắt đầu phiên mới. |

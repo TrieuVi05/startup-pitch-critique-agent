@@ -4,7 +4,7 @@ Mô-đun điều phối hệ thống đa tác tử (Multi-Agent) cho IdeaCritic 
 Định nghĩa:
 - Tác tử 1: Kiến trúc sư Sản phẩm (Product Architect Agent)
 - Tác tử 2: Nhà đầu tư Phản biện & Chuyên gia Phân tích Rủi ro (Critical Investor Agent)
-- Quy trình cộng tác tuần tự (`Process.sequential`) bằng CrewAI sử dụng `gemini/gemini-2.5-flash`.
+- Quy trình cộng tác tuần tự (`Process.sequential`) bằng CrewAI sử dụng mô hình Gemini cấu hình trong `config/settings.py`.
 """
 
 import re
@@ -58,7 +58,7 @@ def build_conversation_context(
 
 
 def create_gemini_llm(api_key: str) -> LLM:
-    """Khởi tạo bộ kết nối mô hình Gemini 2.5 Flash dùng chung cho các tác tử CrewAI."""
+    """Khởi tạo bộ kết nối mô hình Google Gemini dùng chung cho các tác tử CrewAI."""
     return LLM(
         model=MODEL_NAME,
         api_key=api_key,

@@ -3,7 +3,7 @@ Mô-đun cấu hình trung tâm cho ứng dụng IdeaCritic AI.
 
 Chịu trách nhiệm:
 - Nạp biến môi trường từ tệp `.env` thông qua `python-dotenv`.
-- Khai báo các hằng số mô hình ngôn ngữ lớn (`gemini/gemini-2.5-flash`) và cấu hình ứng dụng.
+- Khai báo các hằng số mô hình ngôn ngữ lớn (`gemini/gemini-3.5-flash-lite`) và cấu hình ứng dụng.
 - Kiểm tra tính hợp lệ của khóa `GEMINI_API_KEY` trước khi gọi hệ thống đa tác tử.
 """
 
@@ -24,8 +24,8 @@ load_dotenv(encoding="utf-8")
 
 APP_TITLE = "IdeaCritic AI - Thẩm định Ý tưởng Khởi nghiệp"
 
-# Định danh mô hình Gemini theo chuẩn định tuyến của CrewAI
-MODEL_NAME = "gemini/gemini-2.5-flash"
+# Định danh mô hình Gemini theo chuẩn định tuyến của CrewAI (có thể ghi đè qua biến GEMINI_MODEL trong .env)
+MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini/gemini-3.5-flash-lite").strip() or "gemini/gemini-3.5-flash-lite"
 DEFAULT_TEMPERATURE = 0.7
 
 # Số lượng tin nhắn gần nhất được đưa vào ngữ cảnh cho các lượt hội thoại nối tiếp
@@ -89,5 +89,5 @@ def validate_environment() -> EnvironmentStatus:
     return EnvironmentStatus(
         is_valid=True,
         api_key=api_key,
-        message="Đã nhận diện khóa `GEMINI_API_KEY` (Gemini 2.5 Flash)",
+        message=f"Đã nhận diện khóa `GEMINI_API_KEY` (Mô hình: `{MODEL_NAME}`)",
     )
