@@ -40,8 +40,9 @@ startup-pitch-critique-agent/
 │   ├── __init__.py            # Xuất hàm điều phối Crew và kết quả thẩm định
 │   └── crew_manager.py        # Định nghĩa 2 AI Agent, 2 Task và quy trình Process.sequential
 └── ui/
-    ├── __init__.py            # Xuất các hàm dựng giao diện Chat UI
-    └── chat_components.py     # Thanh bên, ý tưởng mẫu, nhãn vai trò và luồng st.chat_message
+    ├── __init__.py            # Xuất các hàm dựng giao diện Chat UI và quản lý phiên chat
+    ├── chat_components.py     # Thanh bên, danh sách lịch sử, ý tưởng mẫu và luồng st.chat_message
+    └── history_store.py       # Lưu trữ bền vững lịch sử trò chuyện cục bộ (data/chat_history.json)
 ```
 
 ---
@@ -176,8 +177,8 @@ Trình duyệt sẽ tự động mở tại địa chỉ `http://localhost:8501`
 - **Thanh bên trái (Sidebar)**:
   - **Giới thiệu nhanh**: Mô tả vai trò phối hợp giữa 2 AI Agent.
   - **Trạng thái cấu hình**: Hiển thị `Trạng thái: Đã nhận diện khóa GEMINI_API_KEY (Mô hình: gemini/gemini-3.5-flash-lite)` khi sẵn sàng, hoặc `Lỗi cấu hình` kèm hướng dẫn cụ thể nếu thiếu/sai khóa.
+  - **Lịch sử trò chuyện**: Hiển thị danh sách các cuộc trò chuyện đã lưu (kèm tiêu đề tóm tắt, thời gian cập nhật và số lượt hỏi), cho phép nhấn chọn để mở lại phiên cũ, nhấn **Cuộc trò chuyện mới** để mở phiên mới, hoặc nhấn **Xóa lịch sử trò chuyện** để xóa toàn bộ dữ liệu lịch sử cục bộ (`data/chat_history.json`).
   - **Ý tưởng mẫu dùng thử**: Gồm 3 ý tưởng khởi nghiệp thực tế. Người dùng có thể **nhấp nút để gửi ngay** hoặc mở mục **Xem và sao chép nội dung ý tưởng mẫu** để tùy biến trước khi gửi.
-  - **Nút `Xóa lịch sử trò chuyện`**: Xóa sạch toàn bộ phiên chat hiện tại để bắt đầu ý tưởng mới.
 
 - **Khung Hội thoại Chính**:
   - **Phân biệt danh tính trực quan (không dùng emoji)**:

@@ -80,18 +80,17 @@ def handle_user_submission(user_prompt: str, env_status: EnvironmentStatus) -> N
             expanded=False,
         )
 
-    # Hiển thị và lưu lần lượt phản hồi của Agent 1 rồi đến Agent 2 ngay trong khung chat
-    architect_message = append_chat_message(
+    # Lưu lần lượt phản hồi của Agent 1 rồi đến Agent 2 vào lịch sử phiên và làm mới giao diện
+    # để thanh bên Lịch sử trò chuyện cập nhật ngay lập tức
+    append_chat_message(
         "product_architect",
         validation_result.architect_proposal,
     )
-    render_chat_message(architect_message)
-
-    investor_message = append_chat_message(
+    append_chat_message(
         "critical_investor",
         validation_result.investor_critique,
     )
-    render_chat_message(investor_message)
+    st.rerun()
 
 
 def main() -> None:

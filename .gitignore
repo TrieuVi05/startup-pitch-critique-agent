@@ -1,6 +1,9 @@
 # Biến môi trường nhạy cảm (chứa GEMINI_API_KEY)
 .env
 
+# Dữ liệu lịch sử hội thoại lưu cục bộ
+data/
+
 # Môi trường ảo Python
 .venv/
 venv/
