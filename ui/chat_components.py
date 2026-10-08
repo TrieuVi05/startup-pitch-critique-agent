@@ -3,13 +3,22 @@ Mô-đun thành phần giao diện hội thoại (Chat UI) bằng Streamlit cho 
 
 Chịu trách nhiệm:
 - Định nghĩa danh tính hiển thị chuẩn mực cho Người dùng và 2 AI Agent (không dùng emoji hay ký hiệu trang trí).
-- Hiển thị thanh bên (mô tả ứng dụng, trạng thái API Key, ý tưởng mẫu gửi nhanh/sao chép, nút xóa lịch sử).
-- Khởi tạo trạng thái trò chuyện và hiển thị luồng tin nhắn (`st.chat_message`).
+- Hiển thị thanh bên (mô tả ứng dụng, trạng thái API Key, lịch sử trò chuyện, ý tưởng mẫu, nút xóa lịch sử).
+- Khởi tạo, đồng bộ trạng thái phiên hội thoại bền vững và hiển thị luồng tin nhắn (`st.chat_message`).
 """
+
+from datetime import datetime
+from typing import Any
 
 import streamlit as st
 
 from config.settings import EnvironmentStatus
+from ui.history_store import (
+    clear_all_chat_sessions,
+    create_session_record,
+    load_chat_sessions,
+    save_chat_sessions,
+)
 
 # ==============================================================================
 # HỒ SƠ DANH TÍNH HIỂN THỊ CHO TỪNG VAI TRÒ TRONG KHUNG CHAT
@@ -120,22 +129,73 @@ def inject_custom_styles() -> None:
                 background-color: rgba(128, 128, 128, 0.06);
                 margin-bottom: 1.25rem;
             }
+            .history-meta {
+                font-size: 0.75rem;
+                opacity: 0.68;
+                margin-top: -0.35rem;
+                margin-bottom: 0.55rem;
+            }
         </style>
         """,
         unsafe_allow_html=True,
     )
 
 
+def _find_session_by_id(
+    sessions: list[dict[str, Any]],
+    session_id: str | None,
+) -> dict[str, Any] | None:
+    """Tìm phiên trò chuyện theo mã `session_id` trong danh sách phiên hiện có."""
+    if not session_id:
+        return None
+    for session in sessions:
+        if session.get("session_id") == session_id:
+            return session
+    return None
+
+
 def initialize_chat_state() -> None:
-    """Khởi tạo các khóa trạng thái cần thiết trong `st.session_state` cho phiên hội thoại."""
+    """Khởi tạo trạng thái phiên làm việc và nạp lịch sử trò chuyện đã lưu trên đĩa."""
+    if "chat_sessions" not in st.session_state:
+        st.session_state.chat_sessions = load_chat_sessions()
+
+    if "active_session_id" not in st.session_state:
+        if st.session_state.chat_sessions:
+            latest_session = st.session_state.chat_sessions[0]
+            st.session_state.active_session_id = latest_session["session_id"]
+            st.session_state.messages = list(latest_session.get("messages", []))
+        else:
+            st.session_state.active_session_id = None
+            st.session_state.messages = []
+
     if "messages" not in st.session_state:
         st.session_state.messages = []
+
     if "pending_prompt" not in st.session_state:
         st.session_state.pending_prompt = None
 
 
+def start_new_conversation() -> None:
+    """Bắt đầu một cuộc trò chuyện mới mà vẫn giữ nguyên các cuộc trò chuyện cũ trong lịch sử."""
+    st.session_state.active_session_id = None
+    st.session_state.messages = []
+    st.session_state.pending_prompt = None
+
+
+def select_conversation(session_id: str) -> None:
+    """Chuyển sang xem và tiếp tục một cuộc trò chuyện đã lưu trong lịch sử."""
+    selected_session = _find_session_by_id(st.session_state.chat_sessions, session_id)
+    if selected_session is not None:
+        st.session_state.active_session_id = selected_session["session_id"]
+        st.session_state.messages = list(selected_session.get("messages", []))
+        st.session_state.pending_prompt = None
+
+
 def append_chat_message(role_key: str, content: str) -> dict[str, str]:
-    """Tạo bản ghi tin nhắn chuẩn hóa và lưu vào `st.session_state.messages`."""
+    """
+    Tạo bản ghi tin nhắn chuẩn hóa, cập nhật `st.session_state.messages` và
+    lưu bền vững vào tệp lịch sử cục bộ để hiển thị ngay trên thanh bên.
+    """
     profile = ROLE_PROFILES.get(role_key, ROLE_PROFILES["user"])
     message_record = {
         "role_key": role_key,
@@ -144,6 +204,25 @@ def append_chat_message(role_key: str, content: str) -> dict[str, str]:
         "content": content,
     }
     st.session_state.messages.append(message_record)
+
+    sessions: list[dict[str, Any]] = st.session_state.chat_sessions
+    active_session = _find_session_by_id(sessions, st.session_state.active_session_id)
+
+    if active_session is None:
+        # Tạo phiên trò chuyện mới và đặt lên đầu danh sách lịch sử
+        active_session = create_session_record(first_prompt=content)
+        sessions.insert(0, active_session)
+        st.session_state.active_session_id = active_session["session_id"]
+    else:
+        # Đưa phiên vừa cập nhật lên đầu danh sách lịch sử
+        sessions.remove(active_session)
+        sessions.insert(0, active_session)
+
+    active_session["messages"] = list(st.session_state.messages)
+    active_session["updated_at"] = datetime.now().strftime("%d/%m/%Y %H:%M")
+
+    # Ghi ngay xuống đĩa để không mất lịch sử khi tải lại trang
+    save_chat_sessions(sessions)
     return message_record
 
 
@@ -205,10 +284,9 @@ def render_chat_history(messages: list[dict[str, str]]) -> None:
 def render_sidebar(env_status: EnvironmentStatus) -> None:
     """
     Hiển thị thanh bên gồm:
-    - Giới thiệu ứng dụng và vai trò 2 AI Agent.
-    - Trạng thái kiểm tra khóa `GEMINI_API_KEY`.
+    - Giới thiệu ứng dụng và trạng thái kiểm tra khóa `GEMINI_API_KEY`.
+    - Khu vực Lịch sử trò chuyện (tạo mới, chọn lại phiên cũ, xóa toàn bộ lịch sử).
     - Danh sách ý tưởng mẫu (hỗ trợ nhấp gửi nhanh và mở rộng để sao chép).
-    - Nút xóa toàn bộ lịch sử trò chuyện.
     """
     with st.sidebar:
         st.title("IdeaCritic AI")
@@ -226,6 +304,69 @@ def render_sidebar(env_status: EnvironmentStatus) -> None:
             st.success(f"Trạng thái: {env_status.message}")
         else:
             st.error(f"Lỗi cấu hình: {env_status.message}")
+
+        st.divider()
+
+        # Khu vực quản lý và hiển thị danh sách lịch sử trò chuyện
+        st.subheader("Lịch sử trò chuyện")
+
+        if st.button(
+            "Cuộc trò chuyện mới",
+            key="new_chat_btn",
+            type="secondary",
+            use_container_width=True,
+        ):
+            start_new_conversation()
+            st.rerun()
+
+        sessions: list[dict[str, Any]] = st.session_state.chat_sessions
+        active_id = st.session_state.active_session_id
+
+        if not sessions:
+            st.caption("Chưa có cuộc trò chuyện nào được lưu.")
+        else:
+            for session in sessions:
+                session_id = session["session_id"]
+                is_active = session_id == active_id
+                turn_count = sum(
+                    1
+                    for msg in session.get("messages", [])
+                    if msg.get("role_key") == "user"
+                )
+                button_label = session.get("title", "Cuộc trò chuyện chưa đặt tên")
+
+                if st.button(
+                    button_label,
+                    key=f"history_session_{session_id}",
+                    type="primary" if is_active else "secondary",
+                    use_container_width=True,
+                    help="Nhấp để mở lại và tiếp tục cuộc trò chuyện này",
+                ):
+                    select_conversation(session_id)
+                    st.rerun()
+
+                st.markdown(
+                    (
+                        '<div class="history-meta">'
+                        f"{session.get('updated_at', '')} | {turn_count} lượt hỏi"
+                        "</div>"
+                    ),
+                    unsafe_allow_html=True,
+                )
+
+        if st.button(
+            "Xóa lịch sử trò chuyện",
+            key="clear_chat_btn",
+            type="secondary",
+            use_container_width=True,
+            disabled=not sessions and not st.session_state.messages,
+        ):
+            clear_all_chat_sessions()
+            st.session_state.chat_sessions = []
+            st.session_state.active_session_id = None
+            st.session_state.messages = []
+            st.session_state.pending_prompt = None
+            st.rerun()
 
         st.divider()
 
@@ -249,16 +390,4 @@ def render_sidebar(env_status: EnvironmentStatus) -> None:
                 st.code(sample["prompt"], language=None)
 
         st.divider()
-
-        # Nút làm mới hoàn toàn phiên hội thoại hiện tại
-        if st.button(
-            "Xóa lịch sử trò chuyện",
-            key="clear_chat_btn",
-            type="secondary",
-            use_container_width=True,
-        ):
-            st.session_state.messages = []
-            st.session_state.pending_prompt = None
-            st.rerun()
-
         st.caption("Vận hành bởi CrewAI | Google Gemini | Streamlit")

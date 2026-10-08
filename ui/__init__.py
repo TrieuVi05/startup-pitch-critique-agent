@@ -1,4 +1,4 @@
-"""Gói thành phần giao diện hội thoại (Chat UI) xây dựng bằng Streamlit."""
+"""Gói thành phần giao diện hội thoại (Chat UI) và lưu trữ lịch sử trò chuyện."""
 
 from ui.chat_components import (
     ROLE_PROFILES,
@@ -11,6 +11,7 @@ from ui.chat_components import (
     render_chat_message,
     render_sidebar,
     render_welcome_banner,
+    start_new_conversation,
 )
 
 __all__ = [
@@ -24,4 +25,5 @@ __all__ = [
     "render_chat_message",
     "render_sidebar",
     "render_welcome_banner",
+    "start_new_conversation",
 ]
