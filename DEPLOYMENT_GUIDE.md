@@ -176,7 +176,7 @@ Trình duyệt sẽ tự động mở tại địa chỉ `http://localhost:8501`
 
 - **Thanh bên trái (Sidebar)**:
   - **Giới thiệu nhanh**: Mô tả vai trò phối hợp giữa 2 AI Agent.
-  - **Trạng thái cấu hình**: Hiển thị `Trạng thái: Đã nhận diện khóa GEMINI_API_KEY (Mô hình: gemini/gemini-3.5-flash-lite)` khi sẵn sàng, hoặc `Lỗi cấu hình` kèm hướng dẫn cụ thể nếu thiếu/sai khóa.
+  - **Trạng thái dịch vụ**: Hiển thị chấm xanh tối giản kèm chữ `Trực tuyến` khi hệ thống đã cấu hình sẵn sàng (ẩn chi tiết khóa API và tên mô hình backend khỏi giao diện người dùng), hoặc chấm đỏ `Ngoại tuyến` nếu chưa cấu hình khóa.
   - **Lịch sử trò chuyện**: Hiển thị danh sách các cuộc trò chuyện đã lưu (kèm tiêu đề tóm tắt, thời gian cập nhật và số lượt hỏi), cho phép nhấn chọn để mở lại phiên cũ, nhấn **Cuộc trò chuyện mới** để mở phiên mới, hoặc nhấn **Xóa lịch sử trò chuyện** để xóa toàn bộ dữ liệu lịch sử cục bộ (`data/chat_history.json`).
   - **Ý tưởng mẫu dùng thử**: Gồm 3 ý tưởng khởi nghiệp thực tế. Người dùng có thể **nhấp nút để gửi ngay** hoặc mở mục **Xem và sao chép nội dung ý tưởng mẫu** để tùy biến trước khi gửi.
 
@@ -210,7 +210,7 @@ Thực hiện tuần tự 5 kịch bản dưới đây sau khi khởi chạy ứ
 
 | Bước | Hành động kiểm thử | Kết quả kỳ vọng |
 | :--- | :--- | :--- |
-| **1. Xác minh cấu hình và khởi động** | Chạy `streamlit run app.py` và mở `http://localhost:8501`. | Ứng dụng nạp thành công các mô-đun `config`, `agents`, `ui`; thanh bên báo `Trạng thái: Đã nhận diện khóa GEMINI_API_KEY (Mô hình: gemini/gemini-3.5-flash-lite)`; khung chat hiển thị thẻ chào mừng 100% tiếng Việt, không có bất kỳ emoji hay ký hiệu trang trí nào. |
+| **1. Xác minh cấu hình và khởi động** | Chạy `streamlit run app.py` và mở `http://localhost:8501`. | Ứng dụng nạp thành công các mô-đun `config`, `agents`, `ui`; thanh bên hiển thị chấm xanh `Trực tuyến`; khung chat hiển thị thẻ chào mừng 100% tiếng Việt, không có bất kỳ emoji hay ký hiệu trang trí nào. |
 | **2. Kiểm thử cộng tác 2 Agent (Lượt 1)** | Nhấn nút ý tưởng mẫu **"Nền tảng giải cứu thực phẩm cuối ngày"** (hoặc nhập ý tưởng tự soạn vào ô chat). | 1) Tin nhắn `Bạn (Nhà sáng lập)` xuất hiện ngay lập tức.<br>2) Hộp trạng thái `Hai AI Agent đang cộng tác thẩm định ý tưởng của bạn...` hiển thị rõ tiến trình 2 bước.<br>3) Lần lượt hiển thị **Kiến trúc sư Sản phẩm** (đủ 4 mục: *Phát biểu vấn đề*, *Người dùng mục tiêu*, *Tính năng cốt lõi cho bản MVP*, *Mô hình doanh thu*) nối tiếp ngay sau là **Nhà đầu tư Phản biện** (*Đánh giá nhanh*, *3 lỗ hổng và rủi ro thực tế nghiêm trọng nhất*, *3 chiến lược giảm thiểu kèm bước kiểm chứng*). Toàn bộ nội dung bằng tiếng Việt thuần túy, không có emoji. |
 | **3. Kiểm thử hội thoại đa lượt (Lượt 2)** | Gửi câu hỏi tiếp nối: *"Nếu giai đoạn đầu tôi chỉ hợp tác với 20 tiệm bánh tại Quận 1 TP.HCM để giảm chi phí vận hành thì sao?"* | Lịch sử 3 tin nhắn ở Lượt 1 được giữ nguyên trong `st.session_state.messages`. Cả 2 Agent ở Lượt 2 nắm đúng ngữ cảnh mô hình giải cứu thực phẩm và cập nhật đề xuất/phản biện sát với phạm vi 20 tiệm bánh tại Quận 1. |
 | **4. Kiểm thử xóa lịch sử chat** | Nhấn nút **`Xóa lịch sử trò chuyện`** trên thanh bên. | Toàn bộ tin nhắn trong phiên bị xóa sạch, thẻ chào mừng hiển thị trở lại và sẵn sàng bắt đầu phiên mới. |

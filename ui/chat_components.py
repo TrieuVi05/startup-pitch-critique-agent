@@ -135,6 +135,33 @@ def inject_custom_styles() -> None:
                 margin-top: -0.35rem;
                 margin-bottom: 0.55rem;
             }
+            .service-status {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.45rem;
+                padding: 0.25rem 0.65rem;
+                border-radius: 999px;
+                font-size: 0.82rem;
+                font-weight: 500;
+                border: 1px solid rgba(128, 128, 128, 0.25);
+                background-color: rgba(128, 128, 128, 0.06);
+                margin-top: 0.2rem;
+                margin-bottom: 0.25rem;
+            }
+            .status-dot {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                display: inline-block;
+            }
+            .status-dot-online {
+                background-color: #22c55e;
+                box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+            }
+            .status-dot-offline {
+                background-color: #ef4444;
+                box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+            }
         </style>
         """,
         unsafe_allow_html=True,
@@ -299,11 +326,23 @@ def render_sidebar(env_status: EnvironmentStatus) -> None:
             "2. **Nhà đầu tư Phản biện**: Mổ xẻ 3 rủi ro thực tế lớn nhất và giải pháp."
         )
 
-        # Hiển thị kết quả kiểm tra biến môi trường GEMINI_API_KEY
+        # Hiển thị chấm trạng thái trực tuyến tối giản, ẩn chi tiết kỹ thuật backend khỏi giao diện người dùng
         if env_status.is_valid:
-            st.success(f"Trạng thái: {env_status.message}")
+            st.markdown(
+                '<div class="service-status">'
+                '<span class="status-dot status-dot-online"></span>'
+                "<span>Trực tuyến</span>"
+                "</div>",
+                unsafe_allow_html=True,
+            )
         else:
-            st.error(f"Lỗi cấu hình: {env_status.message}")
+            st.markdown(
+                '<div class="service-status">'
+                '<span class="status-dot status-dot-offline"></span>'
+                "<span>Ngoại tuyến</span>"
+                "</div>",
+                unsafe_allow_html=True,
+            )
 
         st.divider()
 
