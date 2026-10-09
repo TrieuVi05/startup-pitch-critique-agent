@@ -129,12 +129,6 @@ def inject_custom_styles() -> None:
                 background-color: rgba(128, 128, 128, 0.06);
                 margin-bottom: 1.25rem;
             }
-            .history-meta {
-                font-size: 0.75rem;
-                opacity: 0.68;
-                margin-top: -0.35rem;
-                margin-bottom: 0.55rem;
-            }
             .service-status {
                 display: inline-flex;
                 align-items: center;
@@ -367,11 +361,6 @@ def render_sidebar(env_status: EnvironmentStatus) -> None:
             for session in sessions:
                 session_id = session["session_id"]
                 is_active = session_id == active_id
-                turn_count = sum(
-                    1
-                    for msg in session.get("messages", [])
-                    if msg.get("role_key") == "user"
-                )
                 button_label = session.get("title", "Cuộc trò chuyện chưa đặt tên")
 
                 if st.button(
@@ -383,15 +372,6 @@ def render_sidebar(env_status: EnvironmentStatus) -> None:
                 ):
                     select_conversation(session_id)
                     st.rerun()
-
-                st.markdown(
-                    (
-                        '<div class="history-meta">'
-                        f"{session.get('updated_at', '')} | {turn_count} lượt hỏi"
-                        "</div>"
-                    ),
-                    unsafe_allow_html=True,
-                )
 
         if st.button(
             "Xóa lịch sử trò chuyện",
